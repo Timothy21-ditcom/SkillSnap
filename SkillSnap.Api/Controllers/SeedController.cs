@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SkillSnap.Api.Models;
 
@@ -15,6 +16,7 @@ public class SeedController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     public IActionResult Seed()
     {
         if (_context.PortfolioUsers.Any())

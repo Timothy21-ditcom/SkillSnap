@@ -1,0 +1,78 @@
+@page "/register"
+@inject AuthService AuthService
+@inject NavigationManager Navigation
+
+<PageTitle>Register</PageTitle>
+
+<h1>Create an account</h1>
+
+@if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <p role="alert">@errorMessage</p>
+}
+else if (registrationComplete)
+{
+    <p role="status">Account created. You can now <a href="login">log in</a>.</p>
+}
+
+<EditForm Model="@form" OnValidSubmit="RegisterAsync">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+    <div class="mb-3">
+        <label for="register-email">Email</label>
+        <InputText id="register-email" class="form-control" @bind-Value="form.Email" />
+    </div>
+    <div class="mb-3">
+        <label for="register-password">Password</label>
+        <InputText id="register-password" class="form-control" type="password" @bind-Value="form.Password" />
+    </div>
+    <div class="mb-3">
+        <label for="register-confirm-password">Confirm password</label>
+        <InputText id="register-confirm-password" class="form-control" type="password" @bind-Value="form.ConfirmPassword" />
+    </div>
+    <button class="btn btn-primary" type="submit" disabled="@isSubmitting">Register</button>
+</EditForm>
+
+@code {
+    private readonly RegisterForm form = new();
+    private string? errorMessage;
+    private bool isSubmitting;
+    private bool registrationComplete;
+
+    private async Task RegisterAsync()
+    {
+        isSubmitting = true;
+        errorMessage = null;
+        try
+        {
+            await AuthService.RegisterAsync(form.Email, form.Password);
+            registrationComplete = true;
+            form.Password = string.Empty;
+            form.ConfirmPassword = string.Empty;
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Registration failed. Use an unused email and a password of at least 12 characters with an uppercase letter, a number, and a symbol.";
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
+
+    private sealed class RegisterForm
+    {
+        [Required]
+        [EmailAddress]
+        public string Email { get; set; } = string.Empty;
+
+        [Required]
+        [MinLength(12)]
+        [RegularExpression(@"^(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).+$", ErrorMessage = "Password must include an uppercase letter, a number, and a symbol.")]
+        public string Password { get; set; } = string.Empty;
+
+        [Required]
+        [Compare(nameof(Password), ErrorMessage = "Passwords do not match.")]
+        public string ConfirmPassword { get; set; } = string.Empty;
+    }
+}

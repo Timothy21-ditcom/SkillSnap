@@ -1,0 +1,61 @@
+@page "/login"
+@inject AuthService AuthService
+@inject NavigationManager Navigation
+
+<PageTitle>Log in</PageTitle>
+
+<h1>Log in</h1>
+
+@if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <p role="alert">@errorMessage</p>
+}
+
+<EditForm Model="@form" OnValidSubmit="LoginAsync">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+    <div class="mb-3">
+        <label for="login-email">Email</label>
+        <InputText id="login-email" class="form-control" @bind-Value="form.Email" />
+    </div>
+    <div class="mb-3">
+        <label for="login-password">Password</label>
+        <InputText id="login-password" class="form-control" type="password" @bind-Value="form.Password" />
+    </div>
+    <button class="btn btn-primary" type="submit" disabled="@isSubmitting">Log in</button>
+</EditForm>
+
+@code {
+    private readonly LoginForm form = new();
+    private string? errorMessage;
+    private bool isSubmitting;
+
+    private async Task LoginAsync()
+    {
+        isSubmitting = true;
+        errorMessage = null;
+        try
+        {
+            await AuthService.LoginAsync(form.Email, form.Password);
+            Navigation.NavigateTo("/");
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Unable to log in. Check your email and password, then try again.";
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
+
+    private sealed class LoginForm
+    {
+        [Required]
+        [EmailAddress]
+        public string Email { get; set; } = string.Empty;
+
+        [Required]
+        public string Password { get; set; } = string.Empty;
+    }
+}

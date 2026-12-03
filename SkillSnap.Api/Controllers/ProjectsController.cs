@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SkillSnap.Api.Models;
@@ -22,6 +23,7 @@ public class ProjectsController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize]
     public async Task<ActionResult<Project>> AddProject(Project project)
     {
         if (!await _context.PortfolioUsers.AnyAsync(user => user.Id == project.PortfolioUserId))
