@@ -1,0 +1,29 @@
+<section class="project-list">
+    <h2>Projects</h2>
+    <div class="project-grid">
+        @foreach (var project in Projects)
+        {
+            <article class="project-card">
+                <img src="@project.ImageUrl" alt="@project.Title" />
+                <h3>@project.Title</h3>
+                <p>@project.Description</p>
+            </article>
+        }
+    </div>
+</section>
+
+@code {
+    [Parameter]
+    public List<DummyProject> Projects { get; set; } = new()
+    {
+        new() { Title = "Task Tracker", Description = "Manage tasks effectively", ImageUrl = "https://via.placeholder.com/320x180" },
+        new() { Title = "Weather App", Description = "Forecast weather using APIs", ImageUrl = "https://via.placeholder.com/320x180" }
+    };
+
+    public class DummyProject
+    {
+        public string Title { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public string ImageUrl { get; set; } = string.Empty;
+    }
+}

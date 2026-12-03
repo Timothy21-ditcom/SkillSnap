@@ -1,0 +1,18 @@
+<section class="profile-card">
+    <img src="@ProfileImageUrl" alt="@Name" class="profile-image" />
+    <div>
+        <h2>@Name</h2>
+        <p>@Bio</p>
+    </div>
+</section>
+
+@code {
+    [Parameter]
+    public string Name { get; set; } = "Jordan Developer";
+
+    [Parameter]
+    public string Bio { get; set; } = "Full-stack developer passionate about learning new tech.";
+
+    [Parameter]
+    public string ProfileImageUrl { get; set; } = "https://via.placeholder.com/160";
+}

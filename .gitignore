@@ -1,0 +1,17 @@
+## Build output
+**/bin/
+**/obj/
+**/out/
+
+## IDE files
+.vs/
+*.user
+*.suo
+
+## Local database files
+**/*.db
+**/*.db-shm
+**/*.db-wal
+
+## Publish output
+**/publish/
