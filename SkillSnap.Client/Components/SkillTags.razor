@@ -1,24 +1,71 @@
+@inject SkillService SkillService
+
 <section class="skill-tags">
     <h2>Skills</h2>
+    @if (!string.IsNullOrEmpty(loadError))
+    {
+        <p role="alert">@loadError</p>
+    }
     <div class="tag-list">
-        @foreach (var skill in Skills)
+        @foreach (var skill in skills)
         {
             <span class="skill-tag">@skill.Name - @skill.Level</span>
         }
     </div>
+
+    <h3>Add a skill</h3>
+    <form @onsubmit="AddSkillAsync" @onsubmit:preventDefault>
+        <label>
+            Name
+            <input @bind="newSkill.Name" required />
+        </label>
+        <label>
+            Level
+            <input @bind="newSkill.Level" required />
+        </label>
+        <label>
+            Portfolio user ID
+            <input type="number" @bind="newSkill.PortfolioUserId" min="1" required />
+        </label>
+        <button type="submit" disabled="@isSubmitting">Add skill</button>
+    </form>
 </section>
 
 @code {
-    [Parameter]
-    public List<DummySkill> Skills { get; set; } = new()
-    {
-        new() { Name = "C#", Level = "Advanced" },
-        new() { Name = "Blazor", Level = "Intermediate" }
-    };
+    private List<Skill> skills = new();
+    private Skill newSkill = new();
+    private string? loadError;
+    private bool isSubmitting;
 
-    public class DummySkill
+    protected override async Task OnInitializedAsync()
     {
-        public string Name { get; set; } = string.Empty;
-        public string Level { get; set; } = string.Empty;
+        try
+        {
+            skills = await SkillService.GetSkillsAsync();
+        }
+        catch (HttpRequestException)
+        {
+            loadError = "Could not load skills. Check that the API is running and sample data is available.";
+        }
+    }
+
+    private async Task AddSkillAsync()
+    {
+        isSubmitting = true;
+        loadError = null;
+
+        try
+        {
+            skills.Add(await SkillService.AddSkillAsync(newSkill));
+            newSkill = new Skill();
+        }
+        catch (HttpRequestException)
+        {
+            loadError = "Could not add skill. Check the user ID and API connection.";
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
     }
 }

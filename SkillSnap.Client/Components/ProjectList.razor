@@ -1,7 +1,13 @@
+@inject ProjectService ProjectService
+
 <section class="project-list">
     <h2>Projects</h2>
+    @if (!string.IsNullOrEmpty(loadError))
+    {
+        <p role="alert">@loadError</p>
+    }
     <div class="project-grid">
-        @foreach (var project in Projects)
+        @foreach (var project in projects)
         {
             <article class="project-card">
                 <img src="@project.ImageUrl" alt="@project.Title" />
@@ -10,20 +16,64 @@
             </article>
         }
     </div>
+
+    <h3>Add a project</h3>
+    <form @onsubmit="AddProjectAsync" @onsubmit:preventDefault>
+        <label>
+            Title
+            <input @bind="newProject.Title" required />
+        </label>
+        <label>
+            Description
+            <input @bind="newProject.Description" required />
+        </label>
+        <label>
+            Image URL
+            <input @bind="newProject.ImageUrl" />
+        </label>
+        <label>
+            Portfolio user ID
+            <input type="number" @bind="newProject.PortfolioUserId" min="1" required />
+        </label>
+        <button type="submit" disabled="@isSubmitting">Add project</button>
+    </form>
 </section>
 
 @code {
-    [Parameter]
-    public List<DummyProject> Projects { get; set; } = new()
-    {
-        new() { Title = "Task Tracker", Description = "Manage tasks effectively", ImageUrl = "https://via.placeholder.com/320x180" },
-        new() { Title = "Weather App", Description = "Forecast weather using APIs", ImageUrl = "https://via.placeholder.com/320x180" }
-    };
+    private List<Project> projects = new();
+    private Project newProject = new();
+    private string? loadError;
+    private bool isSubmitting;
 
-    public class DummyProject
+    protected override async Task OnInitializedAsync()
     {
-        public string Title { get; set; } = string.Empty;
-        public string Description { get; set; } = string.Empty;
-        public string ImageUrl { get; set; } = string.Empty;
+        try
+        {
+            projects = await ProjectService.GetProjectsAsync();
+        }
+        catch (HttpRequestException)
+        {
+            loadError = "Could not load projects. Check that the API is running and sample data is available.";
+        }
+    }
+
+    private async Task AddProjectAsync()
+    {
+        isSubmitting = true;
+        loadError = null;
+
+        try
+        {
+            projects.Add(await ProjectService.AddProjectAsync(newProject));
+            newProject = new Project();
+        }
+        catch (HttpRequestException)
+        {
+            loadError = "Could not add project. Check the user ID and API connection.";
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
     }
 }
